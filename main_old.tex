@@ -1,0 +1,959 @@
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Språk, teckenkodning och typografi
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[swedish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+% ------------------------------------------------------------
+% Sidlayout
+% ------------------------------------------------------------
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.65em}
+\setlength{\parindent}{0pt}
+
+% ------------------------------------------------------------
+% Matematik, enheter, tabeller och figurer
+% ------------------------------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{
+locale = DE,
+per-mode = symbol,
+detect-all
+}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ------------------------------------------------------------
+% Färger och länkar
+% ------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{ltublue}{RGB}{0,82,147}
+\definecolor{darkgray}{RGB}{60,60,60}
+
+\usepackage[
+colorlinks=true,
+linkcolor=ltublue,
+citecolor=ltublue,
+urlcolor=ltublue
+]{hyperref}
+
+% ------------------------------------------------------------
+% Referenser
+% ------------------------------------------------------------
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=none
+]{biblatex}
+
+\addbibresource{references.bib}
+
+% ------------------------------------------------------------
+% Rubrikformat
+% ------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+{\normalfont\Large\bfseries\color{ltublue}}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\normalfont\large\bfseries\color{darkgray}}
+{\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+{\normalfont\normalsize\bfseries}
+{\thesubsubsection}{1em}{}
+
+% ------------------------------------------------------------
+% Egna kommandon
+% ------------------------------------------------------------
+\newcommand{\epsr}{\varepsilon_r}
+\newcommand{\epsc}{\varepsilon_r^\ast}
+\newcommand{\mur}{\mu_r}
+\newcommand{\dBperm}{\si{dB/m}}
+
+% ------------------------------------------------------------
+% Titeldata
+% ------------------------------------------------------------
+\title{
+\textbf{Elektromagnetisk dämpning i berg}\
+\large Rapport och förslag till experimentell metodik\
+\large Frekvensområde \SI{100}{kHz}--\SI{100}{MHz}
+}
+
+\author{
+Johan Borg, Jonas Ekman och Jonny Johansson\
+Luleå tekniska universitet
+}
+
+\date{\today}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% Förstasida
+% ------------------------------------------------------------
+\begin{titlepage}
+\centering
+
+\vspace*{1.0cm}
+
+
+
+{\Huge\bfseries Elektromagnetisk dämpning i berg\par}
+\vspace{0.4cm}
+{\Large Rapport och resultat av experimentell studie\par}
+\vspace{0.3cm}
+{\large Frekvensområde \SI{100}{kHz}--\SI{100}{MHz}\par}
+
+\includegraphics[width=0.92\textwidth,height=0.48\textheight,keepaspectratio]{Images/front.pdf}
+
+
+{\large Johan Borg, Jonas Ekman och Jonny Johansson\par}
+{\large Luleå tekniska universitet\par}
+
+\vspace{1.0cm}
+
+{\large \today\par}
+
+\vfill
+
+
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\begin{abstract}
+Denna studie behandlar möjligheten att bestämma elektromagnetisk dämpning i berg genom laboratoriemätning av elektriska materialparametrar hos stenprover. Det frekvensområde som är av huvudsakligt intresse är \SI{100}{kHz}--\SI{100}{MHz}, vilket är tekniskt krävande eftersom området ligger mellan klassiska lågfrekventa resistivitetsmätningar och etablerade högfrekventa mikrovågsmetoder. Syftet är att identifiera vilka materialparametrar som behöver bestämmas, vilka mätmetoder som är realistiska med tillgänglig eller relativt enkel egenutvecklad utrustning, samt hur resultaten kan översättas till dämpning uttryckt i \dBperm.
+
+Den centrala slutsatsen är att dämpningen i berg i detta frekvensområde i första hand styrs av den komplexa permittiviteten, den elektriska konduktiviteten och, i normalfallet, en magnetisk permeabilitet nära vakuumvärdet. För de flesta kristallina bergarter kan den relativa permeabiliteten antas vara nära ett, medan elektrisk ledningsförmåga, vattenhalt, porositet, sprickighet, mineralogi och salthalt får stor betydelse för förlusterna. Vid låga frekvenser blir mätproblemet särskilt känsligt för elektrod- och kontaktfenomen, läckströmmar, randfält och alternativa signalvägar. Vid högre frekvenser ökar möjligheten att använda koaxiala eller transmissionsbaserade metoder, men provgeometri, kalibrering och övergångar blir avgörande.
+
+Studien föreslår en tvådelad metodik. Först genomförs en litteratur- och modellstudie där realistiska intervall för komplex permittivitet, konduktivitet och eventuell magnetisk respons sammanställs för typiska bergarter. Dessa intervall används för att beräkna förväntad dämpning i \dBperm{} och för att identifiera vilka parameterområden som är mätbara. Därefter genomförs en begränsad experimentell del där ett antal representativa stenprover mäts med en enkel men väldokumenterad prototyp, baserad på impedansmätning vid lägre frekvenser och transmissions-/reflektionsmätning vid högre frekvenser. Målet med den experimentella delen är inte att skapa en färdig standardiserad mätmetod, utan att ge en första empirisk bedömning av mätbarhet, osäkerheter och lämplig väg för fortsatt utveckling.\\
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------
+% ------------------------------------------------------------
+\section{Bakgrund, syfte och avgränsning}
+
+Elektromagnetisk dämpning i berg är av betydelse i flera tekniska och försvarsrelaterade sammanhang. Det gäller bland annat skydd av undermarksanläggningar, bedömning av elektromagnetisk koppling mellan bergutrymmen, robusthet mot transient elektromagnetisk påverkan, gruvkommunikation, elektromagnetisk kompatibilitet samt modellering av signalutbredning i komplexa geologiska miljöer. I föreliggande projekt är det frekvensområdet \SI{100}{kHz}--\SI{100}{MHz} som är av huvudsakligt intresse. Detta område är mättekniskt intressant men också utmanande, eftersom det ligger mellan traditionella lågfrekventa resistivitets- och impedansmätningar och mer etablerade högfrekventa mikrovågsmetoder. Mätning av komplex permittivitet, permeabilitet och förlustegenskaper över breda frekvensområden är ett etablerat men metodmässigt krävande område, där val av provgeometri, fixtur, kalibrering och invers modellering har stor betydelse för resultatet \cite{BakerJarvis2005,VonHippel1954}.
+
+Det övergripande syftet med denna rapport är att undersöka hur elektromagnetisk dämpning i berg kan uppskattas från laboratoriemätningar av stenprovers elektriska materialparametrar. Den centrala frågan är inte enbart vilka värden på relativ permittivitet, konduktivitet och eventuell magnetisk permeabilitet som olika bergarter har, utan också hur väl dessa parametrar kan mätas med praktiskt tillgängliga metoder i det aktuella frekvensområdet. I nästa steg ska uppmätta materialparametrar översättas till dämpning, uttryckt i \dBperm{}, och relateras till de dämpningar som kan vara relevanta på anläggnings- eller fältskala.
+
+Rapporten har två huvudsakliga delar. Den första delen, kapitel 1--5, är en litteraturstudie. Här behandlas den fysikaliska bakgrunden, relevanta materialparametrar, bergarters elektriska egenskaper, tillgängliga mätmetoder och centrala osäkerheter. Tyngdpunkten ligger på en genomlysning av generellt tillgängliga metoder och mätuppställningar. Den andra delen, från kapitel 6 och framåt, avser den experimentella delen av projektet. Där redovisas den uppställning som valts, varför just denna är lämplig i projektets sammanhang, hur prover förbereds och hur mätdata ska behandlas. Den delen kompletteras senare med faktiska mätresultat.
+
+\subsection{Teknisk utgångspunkt}
+
+En praktisk utgångspunkt för projektet är att laboratorieresurser finns tillgängliga för att både köpa in och bygga mätfixturer. Det finns tillgång till elektronik- och EMC-laboratorium, mätinstrumentering, kablage, skärmning, mekanisk konstruktion och mekanisk bearbetning. Detta är viktigt, eftersom mätning på bergprover sällan kan göras med helt standardiserade fixturer utan anpassning. Berg är hårt, heterogent, ofta sprött och svårt att bearbeta med de toleranser som idealiserade elektromagnetiska provhållare förutsätter. Samtidigt är just möjligheten att kombinera inköpta fixturer, egen mekanisk bearbetning och egen elektronikutveckling en styrka i detta projekt. Detta är särskilt relevant eftersom standardiserade mätprinciper för fasta dielektriska material ofta förutsätter välkontrollerad provgeometri och god kontakt mellan prov och elektrod eller fixtur \cite{ASTMD1502022,IEC60250}.
+
+Det är därför inte ändamålsenligt att inledningsvis låsa projektet till en enda mätprincip. En rimligare strategi är att först granska de viktigaste metodfamiljerna, bedöma deras styrkor och svagheter i relation till bergmaterial och till frekvensområdet \SI{100}{kHz}--\SI{100}{MHz}, och därefter välja en experimentell uppställning som ger god balans mellan fysikalisk relevans, mätbarhet, reproducerbarhet och praktisk genomförbarhet.
+
+\subsection{Avgränsning}
+
+Studien avser i första hand laboratoriemätningar på stenprover och översättning av dessa mätningar till elektromagnetisk dämpning i ett idealiserat material. Rapporten behandlar däremot inte i detalj fullskalig fältmätning i gruva eller anläggning, antennkonstruktion för fältförsök, eller numerisk simulering av specifika anläggningsgeometrier. Dessa frågor är viktiga i en fortsatt studie, men förutsätter först att materialparametrarna kan bestämmas med känd osäkerhet.
+
+Det är också viktigt att skilja mellan materialdämpning och systemdämpning. Materialdämpning beskriver hur en elektromagnetisk våg dämpas i ett homogent material med givna $(\varepsilon), (\mu) $ och $(\sigma)$. Systemdämpning mellan två punkter i en verklig bergmiljö påverkas även av geometri, koppling mellan antenner och berg, sprickzoner, vattenförande strukturer, ledande installationer, kablar, armering, gruvgångar och alternativa signalvägar. Laboratoriemätningar ger därför inte hela svaret, men de är en nödvändig del av en spårbar modellkedja. En sådan modellkedja behöver skilja mellan uppmätta effektiva materialparametrar på provskala och den elektromagnetiska respons som uppstår i en större, heterogen bergmassa \cite{Chelidze1999a,Nover2005,Sihvola1999}.
+
+% ------------------------------------------------------------
+\section{Elektromagnetisk modell för dämpning i berg}
+
+\subsection{Materialparametrar}
+
+Vid harmonisk tidsvariation kan ett linjärt, isotropt material beskrivas med permittivitet $(\varepsilon)$, permeabilitet $(\mu)$ och konduktivitet $(\sigma)$. Dessa skrivs normalt som
+%
+\begin{equation}
+\varepsilon = \varepsilon_0 \varepsilon_r,
+\qquad
+\mu = \mu_0 \mu_r,
+\end{equation}
+%
+där $(\varepsilon_r)$ och $(\mu_r)$ är relativa materialparametrar. För förlustmaterial är permittiviteten komplex
+%
+\begin{equation}
+\varepsilon_r^\ast = \varepsilon_r' - j\varepsilon_r''.
+\label{eq:complexeps_ch2}
+\end{equation}
+%
+Denna notation är standard inom dielektrisk materialkarakterisering och används i både impedansbaserade och transmissionsbaserade metoder för att beskriva energilagring och förlust i material \cite{VonHippel1954,BakerJarvis2005,ASTMD1502022}. Den reella delen $(\varepsilon_r')$ beskriver energilagring i det elektriska fältet, medan den imaginära delen $(\varepsilon_r'')$ beskriver dielektriska förluster. Ledningsförluster kan inkluderas i en effektiv imaginär permittivitet
+%
+\begin{equation}
+\varepsilon_{\mathrm{eff}}'' =
+\varepsilon_r'' + \frac{\sigma}{\omega\varepsilon_0}.
+\label{eq:effeps_ch2}
+\end{equation}
+%
+Förlusttangenten kan då skrivas
+%
+\begin{equation}
+\tan \delta =
+\frac{\varepsilon_{\mathrm{eff}}''}{\varepsilon_r'}.
+\end{equation}
+
+I berg är det ofta svårt att entydigt separera ren dielektrisk förlust från jonisk ledningsförmåga, särskilt vid lägre frekvenser. Det som mäts är i praktiken en effektiv komplex materialrespons för ett visst prov, i ett visst fukttillstånd, vid en viss temperatur och i en viss mätgeometri. Detta bör accepteras som en del av problemets natur snarare än betraktas som enbart ett mätfel. Liknande tolkningar används inom elektrisk spektroskopi av porösa bergarter, där uppmätt respons ofta beskrivs som en effektiv kombination av matris, porvätska och gränsytseffekter \cite{Chelidze1999a,Chelidze1999b}.
+
+\subsection{Utbredningskonstant och dämpning}
+
+För en plan våg i ett homogent medium ges den komplexa utbredningskonstanten av
+%
+\begin{equation}
+\gamma = \alpha + j\beta =
+\sqrt{j\omega\mu\left(\sigma + j\omega\varepsilon\right)}.
+\label{eq:gamma_ch2}
+\end{equation}
+%
+Här är $(\alpha)$ dämpningskonstanten i $\si{Np/m}$, medan $(\beta)$ är faskonstanten i $\si{rad/m}$. Dämpningen i $\dBperm{}$ erhålls genom
+\begin{equation}
+A_{\mathrm{dB/m}} = 8{,}686 \alpha.
+\label{eq:attenuation_dbm_ch2}
+\end{equation}
+
+För goda dielektrika, där $(\sigma \ll \omega\varepsilon)$, kan dämpningen approximeras med
+\begin{equation}
+\alpha \approx
+\frac{\sigma}{2}\sqrt{\frac{\mu}{\varepsilon}},
+\end{equation}
+om konduktiviteten dominerar förlusten. För goda ledare, där $(\sigma \gg \omega\varepsilon)$, erhålls i stället skindjupsbeteende
+\begin{equation}
+\alpha \approx \sqrt{\pi f \mu \sigma}.
+\end{equation}
+Berg i det aktuella frekvensområdet kan befinna sig mellan dessa idealfall. Detta mellanläge är en viktig orsak till att både dielektriska förlustmodeller och ledningsdominerade modeller behöver beaktas vid tolkning av mätdata \cite{BakerJarvis2005,Nover2005}. Torra kristallina bergarter kan uppträda som relativt lågförlustiga dielektrika, medan vattenförande, spruckna eller mineraliserade bergarter kan få påtagliga ledningsförluster.
+
+\subsection{Våglängd, närfält och provstorlek}
+
+En ytterligare komplikation är att frekvensområdet \SI{100}{kHz}--\SI{100}{MHz} omfattar våglängder som varierar kraftigt. I fri rymd är våglängden cirka \SI{3}{km} vid \SI{100}{kHz} och cirka \SI{3}{m} vid \SI{100}{MHz}. I berg reduceras våglängden ungefär med faktorn $(\sqrt{\varepsilon_r'})$, men vid de lägre frekvenserna är vanliga laboratorieprover ändå elektriskt mycket små. Detta innebär att provet vid låga frekvenser ofta mäts med en koncentrerad impedansmodell snarare än som ett egentligt vågutbredningsproblem.
+
+Vid högre frekvenser blir vågutbredning, övergångar, reflektionskoefficienter och fixturgeometri mer betydelsefulla. Det är därför naturligt att olika mätmetoder är lämpliga i olika frekvensdelar. En robust experimentell strategi bör därför använda överlappande metoder snarare än förutsätta att en enda fixtur löser hela problemet.
+
+\subsection{Magnetisk permeabilitet}
+
+För många bergarter är den relativa permeabiliteten nära ett. Detta gäller särskilt kvarts- och fältspatsdominerade kristallina bergarter utan betydande mängder magnetiska mineral. Undantag kan förekomma vid magnetit, pyrrhotit eller andra järnförande mineral. I en första modell är det därför rimligt att anta $(\mu_r = 1)$, men detta antagande bör uttryckligen anges och vid behov kontrolleras. För bergarter med betydande innehåll av magnetiska mineral kan permeabilitet och magnetiska förluster däremot behöva behandlas explicit \cite{Nover2005,BakerJarvis2005}.
+
+Om magnetiska mineral förekommer kan permeabiliteten bli frekvensberoende och komplex. Då kan även magnetiska förluster bidra till dämpningen. För projektets första fas bör magnetiska effekter därför hanteras pragmatiskt: de antas försumbara för normala icke-magnetiska bergarter, men prover med misstänkt magnetisk mineralogi bör identifieras och eventuellt hanteras separat.
+
+% ------------------------------------------------------------
+\section{Bergarters elektriska egenskaper}
+
+\subsection{Berg som heterogent elektromagnetiskt material}
+
+Berg är inte homogena material i elektromagnetisk mening. De består av mineral med olika permittivitet och ledningsförmåga, kornkontakter, porer, mikrosprickor, vätskor, lermineral, utfällningar och ibland ledande mineral. Den parameter som bestäms i laboratoriet är därför en effektiv materialparameter för ett prov med viss geometri och viss inre struktur. Detta synsätt är centralt inom elektrisk spektroskopi av porösa bergarter, där mineralmatris, porositet, sprickor och porvätska tillsammans bestämmer den uppmätta effektiva materialresponsen \cite{Chelidze1999a,Chelidze1999b,Nover2005}.
+
+Detta har två konsekvenser. För det första kan mätresultatet variera mellan prover av samma bergart, särskilt om sprickighet, porositet eller mineralfördelning varierar. För det andra kan mätresultatet bli anisotropt. Skiffriga, folierade eller sprickdominerade bergarter kan ha olika elektriska egenskaper parallellt med och vinkelrätt mot strukturplanen. En experimentell studie bör därför dokumentera provorientering och, när det är rimligt, mäta mer än en riktning.
+
+\subsection{Torra och vattenförande bergarter}
+
+För torra, kompakta silikatbergarter är den relativa permittiviteten ofta måttlig. Förlusterna kan vara låga, vilket gör dem svåra att mäta noggrant. När vatten finns i porer eller sprickor ändras egenskaperna kraftigt. Vatten har hög relativ permittivitet och, om det innehåller lösta joner, betydande elektrisk ledningsförmåga. Små mängder vatten kan därför dominera förlustbilden, särskilt vid lägre frekvenser. Experimentella studier på bland annat sandsten visar att vattenhalt och frekvensberoende polarisation kan ge betydande förändringar i både dielektrisk konstant och förlustegenskaper \cite{KnightNur1987,LapinaBobrov2016}.
+
+I praktiska bergmiljöer är det därför sällan meningsfullt att tala om ``bergartens'' dämpning utan att samtidigt ange vattenhalt, porositet, sprickighet och salinitet. Ett torrt granitprov på laboratoriebänk kan ge mycket låg dämpning, medan samma bergvolym i fält kan innehålla sprickvatten och ledande zoner som ger helt annan elektromagnetisk respons.
+
+\subsection{Vanliga bergarter i Sverige och relevans för försöksserien}
+
+Sveriges berggrund domineras i stora delar av kristallina och metamorfa bergarter, särskilt olika former av granit och gnejs. Därutöver förekommer bland annat granodiorit, diabas, gabbro, amfibolit, sandsten, kalksten, marmor och skiffer \cite{SGUGeologySweden,SGUNaturalStone}. För denna studie är det inte nödvändigt att täcka hela den svenska berggrundens variation. Det är däremot viktigt att välja bergarter som tillsammans representerar olika elektromagnetiska egenskaper: lågförlustiga kristallina material, mer basiska och eventuellt magnetiskt påverkade bergarter, porösa sedimentära bergarter samt vatten- och lerpåverkade material.
+
+Tabell~\ref{tab:svenska_bergarter_parametrar} sammanfattar ett urval bergarter som är relevanta för projektets försöksserie. Tabellen ska inte läsas som en exakt materialdatabas, utan som en vägledning för provurval och förväntad mätbarhet. De angivna intervallen är typiska storleksordningar baserade på litteratur om dielektrisk karakterisering av berg och porösa material. I den fortsatta experimentella delen bör varje provs faktiska värden bestämmas genom mätning, eftersom vattenhalt, porositet, sprickighet, mineralogi och jonhalt kan förändra både permittivitet och konduktivitet med flera tiopotenser \cite{Chelidze1999a,Chelidze1999b,Nover2005,KnightNur1987,LapinaBobrov2016}.
+
+
+\begin{table}[htbp]
+\centering
+\caption{Exempel på svenska eller i Sverige vanligt förekommande bergarter som är relevanta för försöksserien. Intervallen är indikativa och avser främst frekvensområdet \SI{100}{kHz}--\SI{100}{MHz}.}
+\label{tab:svenska_bergarter_parametrar}
+\scriptsize
+\renewcommand{\arraystretch}{1.30}
+
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{2.6cm}p{2.1cm}p{2.4cm}p{2.2cm}Y@{}}
+\toprule
+\textbf{Bergart} &
+\textbf{Typisk svensk förekomst / roll} &
+\textbf{Förväntad $\varepsilon_r'$} &
+\textbf{Förväntad $\sigma$ [S/m]} &
+\textbf{Magnetisk relevans} &
+\textbf{Relevans för projektet} \\
+\midrule
+
+\textbf{Granit} &
+Vanlig kristallin bergart i svensk berggrund. Kvarts- och fältspatsrik. &
+Ca 4--8 torrt; högre vid sprickvatten. &
+Ca $10^{-6}$--$10^{-4}$ torrt; upp till $10^{-3}$--$10^{-2}$ vid vattenförande sprickor. &
+Normalt $\mu_r \approx 1$. &
+Lämplig referens för lågförlustigt kristallint berg. Viktig som basfall för att bedöma metodens känslighet. \\
+
+\textbf{Gnejs} &
+Mycket vanlig metamorf bergart i äldre svensk berggrund. Ofta folierad och anisotrop. &
+Ca 5--9, beroende på mineralogi och orientering. &
+Ca $10^{-6}$--$10^{-4}$ torrt; högre vid sprickor och fukt. &
+Normalt låg, men varierar med mörka mineral. &
+Viktig då anisotropi och foliation kan påverka mätresultatet. Bör mätas med dokumenterad provorientering. \\
+
+\textbf{Granodiorit / tonalit} &
+Vanliga intermediära djupbergarter i svensk kristallin berggrund. &
+Ca 5--9. &
+Ca $10^{-6}$--$10^{-4}$ torrt; högre vid vattenföring. &
+Vanligen låg till måttlig. &
+Representerar kristallina bergarter med annan mineralsammansättning än granit. \\
+
+\textbf{Diabas / basalt} &
+Basiska gång- och vulkaniska bergarter. Förekommer i flera svenska områden. &
+Ca 6--12. &
+Ca $10^{-5}$--$10^{-3}$; kan vara högre vid järnrika mineral och sprickvatten. &
+Kan vara relevant vid magnetit- eller järnrika mineral. &
+Viktig kontrast mot granit och gnejs. Kan ge högre förlust och ev. magnetisk påverkan. \\
+
+\textbf{Gabbro / amfibolit} &
+Basiska till metamorfa bergarter med mörka mineral. &
+Ca 6--12. &
+Ca $10^{-5}$--$10^{-3}$, starkt beroende av mineralogi och fukt. &
+Möjlig magnetisk påverkan beroende på mineralinnehåll. &
+Lämplig för att pröva metodens robusthet på tätare och mer mineralogiskt komplexa bergarter. \\
+
+\textbf{Sandsten} &
+Sedimentär bergart. Förekommer regionalt och kan vara porös. &
+Ca 4--7 torrt; ca 10--30 vid hög vattenmättnad. &
+Ca $10^{-5}$--$10^{-3}$ torrt/fuktigt; upp till $10^{-2}$ eller mer vid ledande porvätska. &
+Normalt låg. &
+Mycket relevant för att studera vattenhaltens betydelse, porositet och M-W-polarisation. \\
+
+\textbf{Kalksten / marmor} &
+Kalksten förekommer regionalt; marmor är omvandlad kalksten. &
+Ca 6--9 torrt; högre vid porositet och fukt. &
+Ca $10^{-6}$--$10^{-4}$ för tät marmor; högre för porös eller fuktig kalksten. &
+Normalt låg. &
+Ger kontrast till silikatbergarter. Intressant om karbonatberg eller anläggningssten ska representeras. \\
+
+\textbf{Skiffer / lerskiffer} &
+Sedimentär eller metamorf bergart, ofta finkornig och anisotrop. &
+Ca 6--15, starkt beroende av lermineral och fukt. &
+Ca $10^{-4}$--$10^{-2}$; kan vara högre vid ledande mineral eller fukt. &
+Vanligen låg, men mineralberoende. &
+Viktig som potentiellt mer ledande och anisotropt material. Kan ge tydlig frekvensdispersion. \\
+
+\textbf{Magnetitförande berg} &
+Förekommer i malm- och mineraliserade områden. &
+Varierar kraftigt; permittivitet är ofta mindre central än lednings- och magnetiska effekter. &
+Ca $10^{-3}$--$10^{0}$ beroende på mineralisering och kontaktvägar. &
+Kan ha $\mu_r \neq 1$ och magnetiska förluster. &
+Bör ingå endast om magnetiska eller mineraliserade bergmiljöer är rel. Kräver särskild tolkning. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+För en första försöksserie framstår granit, gnejs, diabas eller amfibolit, sandsten samt kalksten eller marmor som ett väl avvägt urval. Dessa prover täcker lågförlustigt kristallint berg, anisotropt metamorf berg, basiskt och möjligen mer förlustbehäftat berg samt porösa eller vattenkänsliga sedimentära material. Om projektet senare ska kopplas till en specifik anläggning eller gruva bör minst ett prov hämtas från den aktuella miljön, eftersom lokala sprickor, vattenföring och mineralisering kan vara viktigare än den generella bergartsbenämningen.
+
+\subsection{Förväntad dämpning hos olika bergarter}
+
+Ur ett dämpningsperspektiv förväntas de mest förlustbehäftade fallen inte
+vara torra, täta kristallina bergarter som granit eller gnejs, utan berg där
+den effektiva konduktiviteten är förhöjd genom mineralisering, sprickvatten,
+porvätska eller lermineral. Magnetitförande eller järnmineraliserade prover
+kan därför ge hög dämpning, men kräver samtidigt särskild tolkning eftersom
+både elektriska och magnetiska förluster kan bidra. För en första kontrollerad
+försöksserie är det därför lämpligt att kombinera ett lågförlustigt
+referensprov, exempelvis granit eller gnejs, med ett mer förlustbehäftat prov,
+exempelvis vattenförande sandsten, skiffer eller ett basiskt/järnrikt prov.
+
+\subsection{Polarisation och dispersion}
+
+I heterogena material uppstår flera polarisationstyper. Vid höga frekvenser dominerar elektronisk och atomär polarisation. Vid lägre frekvenser kan dipolär orientering, jontransport och gränsytspolarisation bli betydelsefulla. I berg är Maxwell--Wagner-polarisation särskilt viktig. Maxwell--Wagner-polarisation och andra gränsytseffekter är etablerade förklaringsmodeller för dispersion i heterogena och porösa material \cite{Chelidze1999a,Sihvola1999}. Den uppstår när laddningar ansamlas vid gränsytor mellan faser med olika konduktivitet och permittivitet, exempelvis mellan mineral och porvatten.
+
+Detta leder till dispersion, det vill säga att $(\varepsilon_r'), (\varepsilon_r''), (\tan\delta)$ och effektiv konduktivitet blir frekvensberoende. Därför bör mätresultaten redovisas som funktion av frekvens snarare än som enstaka värden. Det är också viktigt att inte extrapolera resultat okritiskt från en frekvensdekad till en annan. Detta är särskilt relevant i frekvensområdet \SI{100}{kHz}--\SI{100}{MHz}, där både joniska och dielektriska mekanismer kan bidra till den uppmätta responsen \cite{Chelidze1999b,KnightNur1987}.
+
+\subsection{Relevanta provparametrar}
+
+För att laboratoriemätningar ska kunna tolkas bör varje prov beskrivas med minst följande data:
+
+\begin{itemize}
+\item bergart och geologisk beskrivning,
+\item provets dimensioner och geometri,
+\item densitet och massa,
+\item torr massa och vattenmättad massa,
+\item uppskattad porositet eller vattenupptag,
+\item provorientering, särskilt vid foliation eller sprickighet,
+\item ytberedning och toleranser,
+\item temperatur vid mätning,
+\item fukttillstånd och eventuell salinitet i porvätska.
+\end{itemize}
+
+Sådan metadata är avgörande. Utan den blir uppmätta permittivitets- och dämpningsvärden svåra att jämföra med litteraturdata eller med framtida fältmätningar.
+
+% ------------------------------------------------------------
+\section{Tillgängliga mätmetoder och mätuppställningar}
+
+\subsection{Översikt}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Images/figur4_1_metodoversikt.png}
+\caption{Översikt över mätmetoder för bestämning av elektromagnetiska materialparametrar hos bergprover i frekvensområdet \SI{100}{kHz}--\SI{100}{MHz}.}
+\label{fig:metodoversikt}
+\end{figure}
+
+
+Mätning av elektromagnetiska materialparametrar kan göras med flera principiellt olika metoder. En bred genomgång av metoder för bestämning av komplex permittivitet och permeabilitet hos förlustmaterial ges av Baker-Jarvis m.fl. \cite{BakerJarvis2005}. Figur \ref{fig:metodoversikt} visar att olika metodfamiljer är relevanta i olika delar av frekvensområdet och att flera metoder delvis överlappar varandra. Metoderna skiljer sig åt i fråga om frekvensområde, provgeometri, känslighet, krav på kalibrering, tolerans mot luftgap, möjlighet att mäta låga förluster samt möjlighet att skilja mellan permittivitet, konduktivitet och permeabilitet. För bergprover tillkommer praktiska frågor: provet är hårt, heterogent, ofta svårt att bearbeta, kan vara fuktberoende och kan ha sprickor eller porer som förändras under hantering.
+
+För det aktuella projektet är följande metodfamiljer mest relevanta:
+
+\begin{enumerate}
+\item impedans- och kapacitansmetoder baserade på koncentrerade element,
+\item parallellplattsfixtur med skyddselektrod,
+\item två-, tre- och fyr-elektrodsmetoder för resistivitet och komplex impedans,
+\item koaxiala transmissionsceller,
+\item öppen koaxialprob,
+\item transmissions-/reflektionsmätning med VNA,
+\item resonator- och kavitetsteknik,
+\item TEM-, stripline- och parallellplattestrukturer,
+\item frirymdsmätningar,
+\item tidsdomänmetoder.
+\end{enumerate}
+
+Ingen av dessa metoder är generellt bäst. Metodvalet behöver därför göras med hänsyn till frekvensområde, provgeometri, förlustnivå och vilken materialparameter som ska extraheras \cite{BakerJarvis2005,ASTMD1502022} samt önskad noggrannhet och praktisk tillgång till instrumentering och mekanisk bearbetning.
+
+\subsection{Koncentrerad impedansmätning mellan elektroder}
+
+Den enklaste metoden är att placera provet mellan två elektroder och mäta dess komplexa impedans. Om provet approximeras som en parallellkoppling av kapacitans och konduktans kan man skriva
+\begin{equation}
+C = \varepsilon_0 \varepsilon_r' \frac{A}{d},
+\qquad
+G = \sigma \frac{A}{d},
+\end{equation}
+där (A) är elektrodarea och (d) är provtjocklek. Denna typ av parallellplatt- och impedansbaserad mätning är en klassisk metod för att bestämma permittivitet och förlustfaktor hos fasta material när provet är elektriskt litet i förhållande till våglängden \cite{ASTMD1502022,IEC60250,VonHippel1954}. Mätningen kan utföras med LCR-meter, impedansanalysator eller nätverksanalysator med lämplig impedansfixtur.
+
+Metodens styrka är enkelheten. Den kräver relativt begränsad utrustning, är lätt att förstå och lämpar sig för elektriskt små prover. Den kan vara särskilt användbar i området \SI{100}{kHz} till några MHz. Den är också lämplig för att snabbt jämföra torra och våta prover.
+
+Metodens svagheter är betydande. Randfält gör att den ideala parallellplattmodellen inte gäller exakt. Kontaktresistans och elektrodpolarisation kan ge stora fel, särskilt för fuktiga eller joniskt ledande prover. Vid låg förlust kan instrumentets fasnoggrannhet bli begränsande. Vid högre frekvenser blir kablage, fixturinduktans och strökapacitanser allt viktigare. 
+
+För bergprover är ytterligare en svårighet att plana, parallella och välkontrollerade provytor krävs. Luftgap mellan elektrod och sten kan ge systematiska fel eftersom luftens permittivitet är mycket lägre än stenens. En enkel tvåelektrodsuppställning bör därför främst ses som en första orienterande metod eller som del av en mer välkontrollerad parallellplattsfixtur med skyddselektrod.
+
+\subsection{Parallellplattsfixtur med skyddselektrod}
+
+
+En parallellplattsfixtur med skyddselektrod är en utveckling av tvåelektrodsmetoden. Skyddselektroder och skyddsringar används i dielektriska mätningar för att minska randfält och ytläckströmmar och därigenom bättre definiera den aktiva mätvolymen \cite{ASTMD1502022,IEC60250}. Genom att använda en aktiv eller jordad skyddsringselektrod kring mätelektroden reduceras randfält och ytläckage. Detta gör att fältet i provets centrala del bättre motsvarar en ideal parallellplattgeometri. En principskiss ges i Fig. \ref{fig:parallellplattfixtur_skyddselektrod} som visar hur mätelektroden definierar den centrala mätarean \(A\), medan skyddselektrod och jordad skyddsring reducerar randfält och ytläckströmmar. Därigenom erhålls en mer väldefinierad fältfördelning genom provtjockleken \(d\), vilket förbättrar möjligheten att bestämma provets effektiva permittivitet och förlustegenskaper.
+
+Metoden är väl lämpad för fasta material och kan ge god noggrannhet vid låga och medelhöga frekvenser. Den är principiellt förenlig med standardiserade mätningar av relativ permittivitet och förlustfaktor hos fasta isolermaterial. För berg kräver den dock noggrann provberedning. Provet bör vara plant, ha väldefinierad tjocklek och täcka elektrodytan på ett reproducerbart sätt.
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth,
+  trim=0 0 0 5.0cm,
+    clip
+    ]{Images/figur4_2_parallellplattfixtur.png}
+  \caption{Schematisk principskiss av en parallellplattsfixtur med skyddselektrod för mätning av elektromagnetiska materialparametrar hos stenprov.}
+  \label{fig:parallellplattfixtur_skyddselektrod}
+\end{figure}
+
+För projektet är en parallellplattsfixtur med skyddselektrod intressant av tre skäl. För det första kan den byggas eller modifieras i egen verkstad. För det andra ger den en tydlig koppling mellan mätgeometri och analytisk modell. För det tredje kan den fungera som en låg- till mellanfrekvent referensmetod för jämförelse med koaxial VNA-mätning.
+
+Den främsta begränsningen är frekvensområdet. Vid ökande frekvens blir fixturen inte längre koncentrerad, och parasitiska induktanser och kapacitanser måste modelleras. I praktiken bör metoden användas med försiktighet över några MHz, om inte fixturen är särskilt konstruerad och kalibrerad för högre frekvenser.
+
+\subsection{Två-, tre- och fyr-elektrodsmetoder}
+
+För att bestämma effektiv elektrisk resistivitet eller komplex konduktivitet kan elektrodbaserade metoder användas. Tvåelektrodsmätningar är enklast men inkluderar kontaktimpedans. Fyr-elektrodsmetoder separerar ströminjektion och spänningsmätning, vilket minskar inverkan av elektrodövergångar. Principen är särskilt användbar när kontaktimpedanser annars riskerar att dominera mätningen av bulkresistivitet eller komplex konduktivitet \cite{Chelidze1999a,Nover2005}. Tre-elektrodssystem kan användas i vissa elektrodgeometrier med skyddselektrod. 
+
+Figur \ref{fig:tva_fyra_elektroder} visar en jämförelse mellan tvåelektrodsmetod och fyr-elektrodsmetod för mätning på
+stenprov. I tvåelektrodsmetoden används samma elektroder för ströminjektion och spänningsmätning, vilket gör resultatet känsligt för kontaktimpedanser, ytskikt och ledningsresistanser. I fyr-elektrodsmetoden separeras ström- och spänningskretsarna, vilket reducerar kontaktimpedansernas inverkan och ger en mer representativ mätning av provets elektriska egenskaper.
+
+Fyr-elektrodsprincipen är särskilt relevant vid lägre frekvenser och för mer ledande prover. Den kan ge en robust uppskattning av bulkresistivitet och är mindre känslig för elektrodpolarisation än tvåelektrodsmätning. Den är också välkänd inom geofysik och bergmekanik. Inom geologiska material är detta relevant eftersom den elektriska responsen ofta påverkas av både mineralmatris, porvätska och elektrodgränssnitt \cite{Chelidze1999b,Nover2005}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    trim=0 2.85cm 0 0,
+    clip
+  ]{Images/figure4_3.png}
+  \caption{Jämförelse mellan (a) tvåelektrodsmetod och (b) fyr-elektrodsmetod för mätning på stenprov.}
+  \label{fig:tva_fyra_elektroder}
+\end{figure}
+
+Nackdelen är att geometri och strömbanor blir mer komplexa. Om målet är att extrahera både permittivitet och konduktivitet över ett brett frekvensområde krävs en elektrisk modell för prov och elektrodplacering. Metoden lämpar sig därför väl som komplement, särskilt för att bestämma lågfrekvent konduktivitet, men är mindre direkt som ensam metod för bredbandig permittivitetsmätning.
+
+\subsection{Koaxial transmissionscell och transmissions-/reflektionsmätning med VNA}
+
+En koaxial transmissionscell är en fysisk provhållare där stenprovet placeras
+i en koaxial geometri. Cellen kan användas tillsammans med en
+vektornätverksanalysator, VNA, för transmissions-/reflektionsmätning. I en
+sådan mätning bestäms de komplexa spridningsparametrarna \(S_{11}\) och
+\(S_{21}\), varefter provets komplexa permittivitet, och i vissa fall även
+permeabilitet, extraheras genom invers modellering
+\cite{BakerJarvis2005,BakerJarvis1990}.
+
+Det är viktigt att skilja mellan den koaxiala transmissionscellen som
+\emph{mätfixtur} och transmissions-/reflektionsmetoden som
+\emph{mät- och utvärderingsprincip}. Den koaxiala cellen definierar
+provgeometri, fältfördelning, anslutningar och referensplan. VNA-metoden
+definierar däremot hur reflektion och transmission mäts och hur dessa data
+översätts till materialparametrar. Samma transmissions-/reflektionsprincip
+kan även användas i andra fysiska strukturer, exempelvis vågledare,
+TEM-celler, stripline-fixturer eller andra transmissionsledningar
+\cite{BakerJarvis2005,NPLPermittivity}.
+
+I en ideal koaxial transmissionscell propagerar fältet som en TEM- eller
+nära TEM-mod. Detta är attraktivt eftersom fältbilden är relativt väl
+definierad och eftersom cellen kan anslutas direkt till koaxiala RF-system
+och en VNA. För ett prov med känd längd och geometri kan den uppmätta
+reflektionen och transmissionen användas för att bestämma materialets
+komplexa elektromagnetiska respons. Metoden är därför särskilt intressant
+för bredbandig karakterisering av material där både permittivitet och
+förluster behöver bestämmas.
+
+Den principiella mätningen kan beskrivas som att en elektromagnetisk våg
+skickas in mot provet i den koaxiala cellen. En del av vågen reflekteras vid
+övergången mellan luft, fixtur och prov, vilket mäts som \(S_{11}\). En del
+av vågen propagerar genom provet och mäts på utgången som \(S_{21}\).
+Informationen i amplitud och fas hos dessa spridningsparametrar används
+sedan för att uppskatta materialets komplexa permittivitet
+\(\varepsilon_r^\ast\). Om både elektriska och magnetiska materialegenskaper
+ska extraheras krävs i regel både reflektions- och transmissionsdata samt en
+robust invers modell.
+
+Klassiska algoritmer för transmissions-/reflektionsmätning bygger på arbeten
+av Nicolson och Ross samt Weir. Dessa metoder har senare vidareutvecklats
+för att förbättra stabilitet och minska problem vid lågförlustmaterial,
+ogynnsamma provtjocklekar eller osäkra fasdata
+\cite{NicolsonRoss1970,Weir1974,Boughriet1997}. I praktiken behöver man
+vara uppmärksam på att inversproblemet kan vara känsligt för val av
+lösningsgren, provlängd, frekvens, förlustnivå och kalibreringsfel.
+
+För bergprover finns flera praktiska hinder. Provet måste bearbetas så att
+det passar den koaxiala geometrin. Om provet är ringformat krävs både inner-
+och ytterdiameter med god tolerans. Om provet i stället placeras i en
+specialcell med annan geometri krävs en modell som beskriver fältfördelningen
+korrekt. Luftgap mellan prov och ledare kan ge betydande fel, särskilt
+eftersom luftens permittivitet skiljer sig från stenens. Även ytråhet,
+sprickor, ojämn kontakt och fuktvariationer kan påverka resultatet. Dessa
+begränsningar är särskilt viktiga för fasta och svårbearbetade material,
+där små geometriska avvikelser kan ge systematiska fel i den extraherade
+permittiviteten \cite{BakerJarvis2005}.
+
+En koaxial cell är ändå mycket attraktiv i detta projekt. Skälen är flera:
+den är bredbandig, den är kompatibel med VNA-mätning, den ger både
+reflektions- och transmissionsinformation och den kan i princip utformas så
+att fälten blir väldefinierade. Dessutom passar metoden projektets praktiska
+förutsättningar, eftersom det finns tillgång till EMC- och elektroniklab,
+mekanisk bearbetning samt möjlighet att antingen köpa in eller bygga egna
+fixturer. Som ett aktuellt exempel på koaxial bredbandskarakterisering av
+intakta bergprover kan Bore m.fl. nämnas \cite{Bore2025}.
+
+För projektets fortsatta experimentella del är det därför rimligt att
+betrakta koaxial transmissionscell med VNA som en av de mest relevanta
+huvudkandidaterna för den övre delen av frekvensområdet. Metoden bör dock
+inte ses isolerat. Den bör jämföras med impedans- eller elektrodmetoder i
+ett överlappande frekvensintervall, så att eventuella skillnader mellan
+mätprinciperna kan identifieras. En sådan jämförelse är särskilt värdefull
+eftersom den kan visa om avvikelser beror på materialets faktiska dispersion,
+på provberedningen eller på fixturens elektromagnetiska egenskaper.
+
+\subsection{Öppen koaxialprob}
+
+Öppen koaxialprob är en etablerad metod för dielektrisk karakterisering, särskilt av vätskor, halvfasta material och biologiska vävnader. Proben pressas mot materialets yta, och reflektionen vid probspetsen används för att bestämma komplex permittivitet nära ytan. Figur \ref{fig:oppen_koaxialprob} visar principen för mätning av elektromagnetiska materialparametrar på stenprov mha öppen koaxialprob. Proben ansluts normalt till en vektornätverksanalysator och materialets komplexa permittivitet bestäms från reflektionskoefficienten \(S_{11}\). Öppen koaxialprob är en etablerad metod för snabb dielektrisk karakterisering, men den är lokal och känslig för kontaktförhållanden, luftgap och ytjämnhet \cite{BakerJarvis2005}. Metoden är snabb och kräver begränsad provberedning, men är känslig för luftgap, ytjämnhet och lokal heterogenitet i provet.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    trim=0 4.0cm 0 0,
+    clip
+  ]{Images/figure4_7.png}
+  \caption{Öppen koaxialprob för mätning av elektromagnetiska materialparametrar på stenprov, (a) principskiss och (b) fältlinjer och mätvolym. }
+  \label{fig:oppen_koaxialprob}
+\end{figure}
+
+Metodens stora fördel är att den kräver minimal provberedning. Metoden är särskilt vanlig för vätskor och vattenhaltiga material, där den dielektriska responsen är starkt kopplad till vatteninnehåll \cite{Kraszewski1996}. Den är snabb och lämpar sig för jämförande mätningar. För bergprover är detta lockande, eftersom man kan mäta på sågade eller polerade ytor utan att tillverka ringformade prover.
+
+Problemet är att metoden är mycket känslig för luftgap och ytjämnhet. En mikroskopisk luftspalt mellan prob och sten kan dominera mätresultatet. Metoden mäter dessutom en lokal volym nära ytan, vilket kan vara problematiskt för heterogena bergarter. För torra, hårda och ojämna stenprover bör öppen koaxialprob därför inte vara huvudmetod för kvantitativ dämpningsbestämning. Den kan däremot vara användbar som komplement, exempelvis för snabb screening av polerade prover eller för att undersöka skillnader mellan torra och vattenmättade ytor.
+
+\subsection{Resonator- och kavitetsteknik}
+
+Resonatormetoder bygger på att provet placeras i eller nära en resonansstruktur. Materialparametrar bestäms från resonansfrekvensens förskjutning och kvalitetsfaktorns förändring. Dessa metoder kan vara mycket känsliga, särskilt för lågförlustmaterial, och kan därför ge god noggrannhet för små förlustvinklar. Resonatorbaserade metoder kan ge hög känslighet för små förluster, men är normalt smalbandiga och lämpar sig därför främst för mätningar vid utvalda frekvenser \cite{BakerJarvis2005,VonHippel1954}.
+
+Nackdelen är att resonatormetoder normalt är smalbandiga. De ger mycket god information vid en eller ett fåtal frekvenser, men är mindre lämpade när målet är bredbandig karakterisering från \SI{100}{kHz} till \SI{100}{MHz}. Vidare kan provets placering i fältmaximum och fältfördelningen i resonatorn göra tolkningen känslig.
+
+I detta projekt är resonatormetoder främst intressanta som kontrollmetod vid utvalda frekvenser. Om exempelvis en torr kristallin bergart visar mycket låg förlust i koaxial- eller impedansmätning kan en resonator ge en oberoende kontroll av förlustfaktorn. Som huvudmetod bedöms resonatorteknik dock vara mindre lämplig.
+
+\subsection{Vågledarmetoder}
+
+Rektangulära eller cirkulära vågledare används ofta för materialkarakterisering vid mikrovågsfrekvenser. Provet placeras i vågledaren och materialparametrar bestäms från reflektion och transmission. Metoden ger välkontrollerade fält och kan vara mycket noggrann när provet passar vågledargeometrin. Vågledarbaserade transmissions-/reflektionsmätningar är etablerade vid mikrovågsfrekvenser, men deras praktiska användbarhet begränsas av vågledardimensioner och modvillkor \cite{BakerJarvis2005,NPLPermittivity}.
+
+För frekvensområdet \SI{100}{kHz}--\SI{100}{MHz} är klassiska vågledare mindre praktiska, eftersom vågledardimensionerna skulle bli mycket stora vid så låga frekvenser. Vågledarmetoder är därför normalt inte aktuella som huvudspår i denna studie. De kan däremot vara relevanta vid betydligt högre frekvenser om projektet i framtiden utökas.
+
+\subsection{TEM-, stripline- och parallellplattestrukturer}
+
+TEM-celler, stripline-strukturer och parallellplattetransmissionslinjer kan användas för att skapa definierade elektromagnetiska fält över ett prov. Dessa strukturer kan vara särskilt intressanta i EMC-laboratorier, där sådan kompetens och utrustning ofta finns. De kan också byggas i egen regi och anpassas till större eller mer oregelbundna prover än vad en koaxial cell tillåter. Sådana strukturer kan ses som transmissionslinjebaserade mätfixturer där fältgeometri, referensplan och de-embedding är avgörande för att kunna tolka mätdata som materialparametrar \cite{BakerJarvis2005,NPLPermittivity}.
+
+En möjlig metod är att placera ett prov som dielektriskt fyllnadsmaterial i en kort transmissionslinjesektion och mäta dess inverkan på impedans, fas och förlust. En annan möjlighet är att använda en TEM-liknande cell för jämförande mätningar av transmission genom provskivor. Sådana uppställningar kan bli värdefulla för robusta relativa jämförelser mellan bergarter och fukttillstånd.
+
+Nackdelen är att fältbilden ofta blir mer komplex än i en ideal koaxial cell, särskilt om provet inte fyller strukturen väl. Randfält, luftgap och högre moder kan påverka resultatet. Metoden kräver därför antingen noggrann elektromagnetisk modellering eller att den används som en relativ metod snarare än absolut parameterextraktion.
+
+\subsection{Frirymdsmätningar}
+
+Frirymdsmätningar används ofta för större plana prover vid högre frekvenser. Man mäter reflektion och transmission genom en provskiva med antenner, horn eller andra givare. Metoden är kontaktlös och undviker därmed elektrod- och kontaktproblem.
+
+För detta projekt är frirymdsmätningar dock begränsade. Vid \SI{100}{kHz}--\SI{100}{MHz} är våglängderna långa, vilket kräver stora prov och stora mätavstånd för att approximera planvågsförhållanden. Vid de lägre frekvenserna blir närfältskoppling och omgivande strukturer dominerande. Frirymdsmetoder är därför inte lämpliga som laboratoriemetod för små stenprover i projektets aktuella frekvensområde. De kan däremot vara relevanta i senare fältförsök eller vid högre frekvenser.
+
+\subsection{Tidsdomänmetoder och TDR}
+
+Tidsdomänreflektometri, TDR, och andra tidsdomänmetoder kan användas för att bestämma dielektriska egenskaper från pulser och reflektioner i transmissionslinjer. Metoderna är bredbandiga i princip och kan vara särskilt användbara för att följa förändringar i vattenhalt. Tidsdomänbaserad materialkarakterisering har en lång tradition och kan användas för att extrahera materialparametrar från reflekterade pulser eller tidsdomänsvar \cite{NicolsonRoss1970}.
+
+För stenprover krävs dock en välkontrollerad koppling mellan prov och transmissionslinje. Dessutom krävs inversion från tidsdomänsvar till frekvensberoende materialparametrar. TDR kan vara relevant som komplement, särskilt om fuktvariationer ska studeras, men är sannolikt inte den mest direkta huvudmetoden för att bestämma dämpning i \dBperm{} i detta projekt.
+
+\subsection{Metoder för magnetisk permeabilitet}
+
+Om magnetisk permeabilitet behöver bestämmas kan toroidala prov, induktiva spolar eller transmissionslinjemetoder användas. För låga frekvenser är spole kring ett toroidalt prov en klassisk metod. För högre frekvenser kan koaxiala metoder användas, men separationen mellan $(\varepsilon)$ och $(\mu)$ kräver både reflektions- och transmissionsdata samt en robust inversmodell. Separation av permittivitet och permeabilitet kräver normalt både reflektions- och transmissionsinformation samt en väldefinierad invers modell \cite{BakerJarvis2005,Weir1974}. 
+
+I föreliggande projekt bör magnetisk mätning betraktas som behovsstyrd. För normala icke-magnetiska bergarter är antagandet $(\mu_r \approx 1)$ sannolikt tillräckligt. Om prov med magnetit eller annan magnetisk mineralisering ingår bör magnetisk susceptibilitet eller permeabilitet däremot kontrolleras, eftersom magnetiska förluster annars kan misstolkas som dielektriska eller ledningsrelaterade förluster.
+
+\subsection{Jämförelse mellan metodfamiljer}
+
+Tabell~\ref{tab:method_comparison} sammanfattar de viktigaste metodfamiljerna i relation till projektets behov. Sammanställningen bygger på metodprinciper och begränsningar som behandlas i litteraturen för dielektrisk materialkarakterisering, transmissions-/reflektionsmätning och elektrisk spektroskopi av geologiska material \cite{BakerJarvis2005,ASTMD1502022,Chelidze1999a,Nover2005}.
+
+\begin{table}[htbp]
+\centering
+\caption{Översiktlig jämförelse av mätmetoder för elektromagnetiska materialparametrar hos bergprover.}
+\label{tab:method_comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.35}
+
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{2.8cm}Y Y@{}}
+\toprule
+\textbf{Metod} &
+\textbf{Lämpligt område} &
+\textbf{Styrkor} &
+\textbf{Begränsningar} \\
+\midrule
+
+\textbf{Tvåelektrods impedansmätning} &
+\SI{100}{kHz} till några MHz &
+Enkel, snabb, billig och lämplig för orienterande mätning. &
+Kontaktfel, randfält, elektrodpolarisation och begränsad högfrekvensnoggrannhet. \\
+
+\textbf{Parallellplattsfixtur med skyddselektrod} &
+\SI{100}{kHz} till några MHz &
+Bättre fältkontroll, minskar ytläckage och är analytiskt begriplig. &
+Kräver plana prover och är känslig för luftgap och fixturparasiter. \\
+
+\textbf{Fyr-elektrodsmetod} &
+Låg till medelhög frekvens &
+Reducerar kontaktimpedans och är bra för resistivitetsmätning. &
+Svårare geometri och mindre direkt för bredbandig permittivitetsbestämning. \\
+
+\textbf{Koaxial transmissionscell} &
+MHz-område till högre frekvenser &
+Bredbandig, VNA-kompatibel och kan ge både reflektion och transmission. &
+Kräver noggrann provbearbetning och är känslig för luftgap och de-embedding. \\
+
+\textbf{Öppen koaxialprob} &
+MHz till GHz beroende på prob &
+Snabb, kräver liten provberedning och är bra för screening. &
+Mycket känslig för luftgap, ytjämnhet och lokal heterogenitet. \\
+
+\textbf{Resonator} &
+Enstaka frekvenser &
+Hög känslighet för lågförlustmaterial. &
+Smalbandig, känslig för provplacering och mindre lämplig för bredbandig studie. \\
+
+\textbf{TEM/stripline} &
+Beroende på konstruktion &
+Kan byggas i EMC-lab och kan anpassas för större prover. &
+Kräver modellering; randfält och högre moder kan störa. \\
+
+\textbf{Frirymdsmätning} &
+Främst högre frekvenser och större prover &
+Kontaktlös och relevant för vågutbredningsliknande mätfall. &
+Opraktisk vid låga frekvenser och små prover. \\
+
+\textbf{Tidsdomänmetod /TDR} &
+Bredbandig i princip &
+Användbar för fuktstudier och relativa förändringar. &
+Kräver kontrollerad koppling och inversion från tidsdomän till materialparametrar. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection{Preliminär metodbedömning för projektet}
+
+Givet projektets frekvensområde, provtyp och laboratorieförutsättningar framstår en kombinerad metodik som mest ändamålsenlig. En rimlig huvudstrategi är:
+
+\begin{enumerate}
+\item använda impedans- eller parallellplattsfixtur med skyddselektrod i den nedre delen av frekvensområdet,
+\item använda koaxial transmissionscell och VNA i den övre delen av frekvensområdet,
+\item skapa ett överlappande frekvensintervall där båda metoderna kan jämföras,
+\item använda referensmaterial och upprepade monteringar för att bedöma reproducerbarhet,
+\item använda öppen koaxialprob eller enklare elektrodmätningar som kompletterande screening, inte som ensam huvudmetod.
+\end{enumerate}
+
+Detta metodval passar projektets praktiska förutsättningar. En forskningsmiljö med EMC-lab, elektronikkompetens och mekanisk bearbetning har goda möjligheter att både köpa in kritiska komponenter och bygga egna fixturer där kommersiella lösningar inte är optimala. Den experimentella delen bör därför utformas så att den inte bara ger mätvärden, utan också ger kunskap om vilka fixturprinciper som är robusta för bergprover.
+
+% ------------------------------------------------------------
+\section{Osäkerheter, kalibrering och spårbarhet}
+
+\subsection{Övergripande osäkerhetsbild}
+
+Osäkerheten i bestämning av elektromagnetisk dämpning i berg kommer från flera nivåer. Den första nivån är instrumentell: mätbrus, fasnoggrannhet, kalibrering, kabelstabilitet och temperaturdrift. Den andra nivån är fixturbaserad: parasitkapacitanser, induktanser, läckvägar, övergångar och felplacerat referensplan. Den tredje nivån är provrelaterad: geometri, luftgap, ytråhet, sprickor, fukt, heterogenitet och anisotropi. Den fjärde nivån är modellbaserad: antaganden om homogenitet, isotropi och fältfördelning. Denna indelning överensstämmer med den osäkerhetsbild som normalt uppstår vid bestämning av komplexa materialparametrar, där instrument, fixtur, provberedning och modellantaganden alla bidrar till slutresultatet \cite{BakerJarvis2005,ASTMD1502022}.
+
+En trovärdig rapport bör därför inte enbart redovisa uppmätta kurvor, utan även ange vad som begränsar mätningen. Det kan mycket väl visa sig att vissa kombinationer av bergart, fukttillstånd och frekvens inte kan bestämmas med hög noggrannhet i en första prototyp. Detta är i så fall ett viktigt resultat.
+
+\subsection{Kalibrering och de-embedding}
+
+För impedansmätning krävs kalibrering av mätkablar och fixtur. För VNA-mätning krävs normalt SOLT-, TRL- eller annan lämplig kalibrering beroende på fixturgeometri. I en koaxial cell är referensplanets placering avgörande. Om referensplanet inte sammanfaller med provets elektromagnetiska gränsyta måste de-embedding användas. Kalibrering, referensplansplacering och de-embedding är centrala moment vid transmissions-/reflektionsbaserad materialkarakterisering, särskilt när provet placeras i en koaxial cell eller annan transmissionsstruktur \cite{BakerJarvis2005,BakerJarvis1990,NPLPermittivity}.
+
+Ett praktiskt arbetssätt är att mäta flera referenstillstånd:
+
+\begin{itemize}
+\item tom fixtur,
+\item kortsluten fixtur,
+\item öppen fixtur,
+\item fixtur med referensmaterial,
+\item fixtur med samma prov monterat flera gånger.
+\end{itemize}
+
+Särskilt det sista är viktigt. För bergprover kan monteringsreproducerbarhet vara en större osäkerhetskälla än instrumentets nominella specifikation.
+
+\subsection{Luftgap och ytjämnhet}
+
+Luftgap är en av de mest kritiska felkällorna vid mätning på fasta material med relativ permittivitet större än ett. Ett tunt luftskikt i serie med provet kan ge en märkbart lägre effektiv permittivitet. För hårda stenprover är detta särskilt relevant eftersom provytor kan vara ojämna även efter sågning. För fasta material kan även mycket små luftgap mellan prov och elektrod, prob eller koaxialledare ge betydande systematiska fel, eftersom luftgapet fungerar som ett extra dielektriskt skikt i mätgeometrin \cite{BakerJarvis2005,ASTMD1502022}.
+
+Möjliga åtgärder är:
+
+\begin{itemize}
+\item planslipning eller polering av kontaktytor,
+\item definierad mekanisk presskraft,
+\item mjuka ledande mellanlägg där det är elektromagnetiskt motiverat,
+\item modellering av luftgap som separat skikt,
+\item upprepade monteringar för att uppskatta osäkerheten.
+\end{itemize}
+
+Man bör vara försiktig med kontaktmedel, eftersom dessa kan ha egna dielektriska egenskaper och kan tränga in i porer eller sprickor. Om kontaktmedel används måste det redovisas och helst mätas separat.
+
+\subsection{Fukt och konditionering}
+
+Fukt är sannolikt den enskilt viktigaste materialvariabeln. Därför bör provens fukttillstånd kontrolleras systematiskt. Minst två tillstånd bör ingå: torrt och vattenmättat eller fuktkonditionerat. För porösa prover kan vattenmättnad ge mycket stor förändring av både permittivitet och konduktivitet. Fuktens betydelse är särskilt stor för porösa bergarter, där vattenhalt och porvätskans konduktivitet kan dominera den uppmätta elektromagnetiska responsen \cite{KnightNur1987,Chelidze1999b,LapinaBobrov2016,Kraszewski1996}.
+
+Ett enkelt men spårbart protokoll bör omfatta:
+
+\begin{enumerate}
+\item vägning före torkning,
+\item torkning vid definierad temperatur och tid,
+\item vägning efter torkning,
+\item eventuell vattenmättnad under definierad tid,
+\item vägning efter vattenmättnad,
+\item mätning inom definierat tidsfönster efter provberedning.
+\end{enumerate}
+
+Temperatur bör dokumenteras eftersom jonisk ledningsförmåga är temperaturberoende.
+
+\subsection{Osäkerhetspropagering till dämpning}
+
+När $(\varepsilon_r'), (\varepsilon_r''), (\sigma)$ och eventuellt $(\mu_r)$ har bestämts ska de översättas till $(\alpha)$ och $\dBperm{}$. Denna beräkning är icke-linjär. Därför bör osäkerheter inte bara anges för materialparametrarna utan även propageras till dämpningen. Eftersom materialparametrarna bestäms indirekt från elektriska mätstorheter bör osäkerheterna propageras vidare till den beräknade dämpningen, snarare än att endast redovisas för den primära mätstorheten \cite{BakerJarvis2005}.
+
+En praktisk metod är att använda intervall- eller Monte Carlo-analys. Man låter då materialparametrarna variera inom rimliga osäkerhetsintervall och beräknar motsvarande variation i dämpning. Resultatet kan redovisas som medelvärde och intervall, exempelvis
+$ A(f) = A_{\mathrm{nom}}(f) $ med osäkerhetsband $A_{\mathrm{min}}(f) \leq A(f) \leq A_{\mathrm{max}}(f)$.
+
+Detta är särskilt viktigt om dämpningen ska användas i vidare systemmodeller eller jämföras med fältmätningar.
+
+\subsection{Spårbarhet och dokumentation}
+
+Eftersom projektet syftar till att lägga grund för fortsatt arbete bör all mätdata vara spårbar. För varje mätning bör följande sparas:
+
+\begin{itemize}
+\item rådata från instrument,
+\item kalibreringsdata,
+\item prov-ID och provgeometri,
+\item fukttillstånd och massa,
+\item temperatur,
+\item fixturkonfiguration,
+\item kablage och instrumentinställningar,
+\item datum och operatör,
+\item eventuell avvikelse från standardprocedur.
+\end{itemize}
+
+En sådan dokumentation gör det möjligt att i senare skede jämföra laboratorieresultat med fältmätningar och att avgöra om skillnader beror på bergmaterialet, mätmetoden eller den storskaliga geologin.
+
+% ------------------------------------------------------------
+\section{Experimentell del: principiell struktur och kravbild}
+
+Den experimentella delen av rapporten ska successivt kompletteras när metodval, provberedning och mätningar är genomförda. I detta skede väljs ingen slutlig mätmetod. Syftet med detta kapitel är i stället att definiera den experimentella kravbilden, ange vilka frågor mätningen ska besvara, och skapa en struktur som senare kan fyllas med vald uppställning, kalibreringsförfarande, provdata och mätresultat. Kravbilden bygger på de metodbegränsningar som identifierats för impedansbaserade, elektrodbaserade och transmissionsbaserade metoder i litteraturen \cite{BakerJarvis2005,ASTMD1502022,Bore2025}.
+
+Utgångspunkten är att projektet har tillgång till goda laboratorieresurser, inklusive elektronik- och EMC-laboratorium, mätinstrumentering, mekanisk bearbetning och möjlighet att köpa in eller bygga fixturer. Detta ger frihet att pröva och anpassa flera principiella uppställningar. Samtidigt innebär bergmaterialets karaktär att experimentet måste utformas med stor omsorg. Stenprover är hårda, heterogena, ofta sprickiga, fuktberoende och svåra att bearbeta till perfekta elektromagnetiska provkroppar. Den experimentella delen behöver därför utvärdera både den elektromagnetiska mätprincipen och den praktiska provhanteringen.
+
+\subsection{Syfte med den experimentella delen}
+
+Den experimentella delen ska besvara fyra huvudfrågor:
+
+\begin{enumerate}
+\item Vilka elektromagnetiska materialparametrar hos stenprover kan bestämmas med rimlig reproducerbarhet i frekvensområdet \SI{100}{kHz}--\SI{100}{MHz}?
+\item Vilka begränsningar uppstår på grund av provgeometri, fukt, kontakt, luftgap, kalibrering och fixturens egen elektromagnetiska respons?
+\item Hur kan uppmätta parametrar översättas till dämpning i \dBperm{} med känd eller åtminstone uppskattad osäkerhet?
+\item Vilken eller vilka mätprinciper är mest lämpliga för en mer omfattande fortsättning?
+\end{enumerate}
+
+Målet är således inte enbart att producera ett antal kurvor för $(\varepsilon_r'(f)), (\varepsilon_r''(f)), (\sigma(f))$ och dämpning. Minst lika viktigt är att identifiera vilka mätningar som är robusta, vilka som är känsliga för försöksuppställningen och vilka delar av frekvensområdet som kräver särskild metodutveckling.
+
+\subsection{Mätstorheter}
+
+Den experimentella delen bör i första hand syfta till att bestämma följande storheter:
+
+\begin{itemize}
+\item relativ reell permittivitet, $(\varepsilon_r'(f))$,
+\item effektiv förlustterm, uttryckt som $(\varepsilon_r''(f))$, $(\tan\delta(f))$ eller motsvarande,
+\item effektiv elektrisk konduktivitet, $(\sigma(f))$,
+\item dämpningskonstant, $(\alpha(f))$,
+\item dämpning uttryckt i \dBperm{},
+\item vid behov indikation på magnetisk påverkan, exempelvis genom $(\mu_r)$ eller magnetisk susceptibilitet.
+\end{itemize}
+
+I en första försöksserie är det inte säkert att alla dessa storheter kan separeras med hög noggrannhet. Det är särskilt svårt att skilja mellan dielektriska förluster och ledningsförluster i ett heterogent och fuktberoende material. Det är därför acceptabelt att inledningsvis arbeta med effektiva materialparametrar, så länge tolkningen är tydlig och begränsningarna redovisas.
+
+\subsection{Krav på vald mätmetod}
+
+Den mätmetod som senare väljs bör värderas mot ett antal krav. Kraven är både fysikaliska och praktiska. Sådana krav är särskilt viktiga för heterogena och fuktberoende material, där både provberedning och fixturens elektromagnetiska respons kan påverka de extraherade materialparametrarna \cite{Chelidze1999a,BakerJarvis2005}.
+
+\subsubsection{Frekvenstäckning}
+
+Metoden bör täcka hela eller en väl definierad del av området \SI{100}{kHz}--\SI{100}{MHz}. Om ingen metod täcker hela området med tillräcklig kvalitet bör flera metoder kombineras. I så fall är det viktigt att de överlappar i minst ett frekvensintervall, så att resultaten kan jämföras.
+
+\subsubsection{Reproducerbarhet}
+
+Metoden ska kunna upprepas med samma prov och samma fixtur. Upprepade monteringar bör ingå i utvärderingen, eftersom monteringen sannolikt blir en betydande osäkerhetskälla för stenprover. Reproducerbarhet är i denna första fas viktigare än nominell instrumentnoggrannhet.
+
+\subsubsection{Provberedning}
+
+Metoden bör vara förenlig med realistisk mekanisk bearbetning av sten. Om metoden kräver plana skivor, cylindrar eller ringformade provkroppar måste toleranser och ytkrav vara möjliga att uppnå. Provberedningen får inte förändra provets relevanta materialegenskaper på ett okontrollerat sätt, exempelvis genom uppvärmning, vatteninträngning, sprickbildning eller användning av kontaktmedel.
+
+\subsubsection{Fuktkontroll}
+
+Eftersom vattenhalt kan dominera den elektromagnetiska responsen måste metoden vara förenlig med kontrollerade fukttillstånd. Provet bör kunna mätas torrt, fuktkonditionerat och eventuellt vattenmättat. Mätningen bör kunna genomföras utan att provets fukttillstånd förändras okontrollerat under mättiden.
+
+\subsubsection{Kalibrerbarhet}
+
+Metoden måste kunna kalibreras på ett spårbart sätt. Det bör vara möjligt att mäta tom fixtur, referensmaterial och upprepade provmonteringar. För högfrekventa mätningar behöver referensplan, de-embedding och kablage särskilt beaktas. För lågfrekventa mätningar behöver läckströmmar, elektrodpolarisation och kontaktfenomen hanteras.
+
+\subsubsection{Koppling till modell}
+
+Metoden ska ge data som kan kopplas till en elektromagnetisk modell. Det innebär att mätgeometrin måste vara tillräckligt väldefinierad för att resultaten ska kunna översättas till materialparametrar och därefter till dämpning i \dBperm{}. En metod som endast ger relativa skillnader kan vara användbar för screening, men den bör då inte redovisas som absolut materialkarakterisering.
+
+\subsection{Generell experimentell arbetsgång}
+
+När mätmetod väljs bör försöken följa en tydlig och spårbar arbetsgång. Följande struktur kan användas oberoende av vald metod:
+
+\begin{enumerate}
+\item \textbf{Definition av provserie:} val av bergarter, provdimensioner, fukttillstånd och eventuell provorientering.
+\item \textbf{Provberedning:} sågning, borrning, slipning, torkning, vattenmättnad och vägning.
+\item \textbf{Fixturförberedelse:} mekanisk kontroll, rengöring, kontroll av kablage, kontakter och eventuell skärmning.
+\item \textbf{Kalibrering:} instrumentkalibrering, fixturkalibrering och mätning av referensmaterial.
+\item \textbf{Mätning:} frekvenssvep, upprepade monteringar och dokumentation av temperatur och fukttillstånd.
+\item \textbf{Databehandling:} korrigering för fixturbidrag, inversion till materialparametrar och beräkning av dämpning.
+\item \textbf{Osäkerhetsanalys:} bedömning av instrument-, fixtur-, prov- och modellrelaterade osäkerheter.
+\item \textbf{Metodvärdering:} bedömning av vilka delar av mätningen som är tillräckligt robusta för fortsatt användning.
+\end{enumerate}
+
+\subsection{Provurval och provmatris}
+
+Provurvalet bör spegla både geologisk variation och projektets praktiska frågeställning. En första provmatris bör inte vara för stor. Det är bättre att mäta ett mindre antal prover noggrant än ett stort antal prover översiktligt. En rimlig första serie kan omfatta 4--6 bergarter, exempelvis:
+
+\begin{itemize}
+\item tät kristallin bergart, exempelvis granit eller gnejs,
+\item mörk mafisk bergart, exempelvis diabas eller basalt,
+\item porös sedimentär bergart, exempelvis sandsten eller kalksten,
+\item magnetit- eller malmförande prov om magnetiska effekter är relevanta,
+\item bergprov från en miljö som är relevant för framtida fältmätning.
+\end{itemize}
+
+För varje prov bör en enkel provdatatabell upprättas. Tabellen bör omfatta prov-ID, bergart, ursprung, dimensioner, massa, densitet, fukttillstånd, vattenupptag, ytberedning och eventuell provorientering. Om möjligt bör också fotografier av proverna inkluderas.
+
+\subsection{Fukttillstånd och konditionering}
+
+Minst två fukttillstånd bör ingå:
+
+\begin{enumerate}
+\item torrt eller laboratorietorrt prov,
+\item vattenmättat eller kontrollerat fuktkonditionerat prov.
+\end{enumerate}
+
+För porösa prover kan även mellanliggande fuktnivåer vara värdefulla. Om vattenmättnad används bör vattnets konduktivitet dokumenteras. Om saltlösning används måste koncentrationen anges. Eftersom fukttillståndet kan förändras under mätningen bör provet vägas före och efter mätning när detta är praktiskt möjligt.
+
+\subsection{Referensmaterial och kontrollmätningar}
+
+För att kunna bedöma mätmetodens tillförlitlighet bör referensmaterial användas. Referensmaterialen bör väljas så att de liknar stenproverna i geometri men har mer kända elektromagnetiska egenskaper. Exempel kan vara polymerer med låg förlust, keramer, glas eller kommersiella dielektriska referensmaterial. Referensmaterial, tom fixtur och upprepade monteringar är centrala för att skilja verkliga materialskillnader från fixtur- och monteringsrelaterad spridning \cite{BakerJarvis2005,ASTMD1502022}.
+
+Kontrollmätningar bör omfatta:
+
+\begin{itemize}
+\item tom fixtur,
+\item referensmaterial,
+\item upprepad montering av samma referensmaterial,
+\item upprepad montering av samma stenprov,
+\item jämförelse mellan torrt och fuktigt tillstånd,
+\item mätning av minst ett prov med två olika metoder om möjligt.
+\end{itemize}
+
+Dessa kontrollmätningar är viktiga eftersom de visar om observerade skillnader mellan bergarter är större än mätmetodens egen spridning.
+
+\subsection{Databehandling och resultatredovisning}
+
+När mätdata har samlats in bör resultaten redovisas på flera nivåer:
+
+\begin{itemize}
+\item rå mätstorhet, exempelvis impedans, fas, $(S_{11})$ eller $(S_{21})$,
+\item extraherade materialparametrar,
+\item beräknad dämpning i \dBperm{},
+\item osäkerhetsband,
+\item jämförelse mellan prov och fukttillstånd.
+\end{itemize}
+
+Det är viktigt att rådata inte ersätts av enbart färdiga dämpningskurvor. Rådata bör sparas och beskrivas tillräckligt väl för att senare kunna analyseras med förbättrade modeller.
+
+\subsection{Plats för senare metodval}
+
+När metodvalet är gjort kan detta kapitel kompletteras med följande underrubriker:
+
+\begin{itemize}
+\item vald mätprincip,
+\item motivering till vald uppställning,
+\item beskrivning av fixtur,
+\item instrumentering,
+\item mekanisk provberedning,
+\item kalibreringsprocedur,
+\item mätprotokoll,
+\item databehandling,
+\item preliminär metodvalidering.
+\end{itemize}
+
+Det är lämpligt att motiveringen uttryckligen återkopplar till metodgenomlysningen i kapitel 4. På så sätt blir rapporten stringent: först granskas tillgängliga metoder generellt, därefter redovisas varför projektet valt en viss experimentell väg.
+
+
+% ------------------------------------------------------------
+\section{Slutsats}
+
+
+
+\printbibliography
+
+% ------------------------------------------------------------
+\newpage
+%\printbibliography
+
+\end{document}
