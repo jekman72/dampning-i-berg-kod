@@ -10,9 +10,12 @@ synthetic_material_uncertainty.py
     Monte Carlo propagation from fictitious Debye + conductivity parameters
     to attenuation in dB/m.
 
-synthetic_parallel_plate_uncertainty.py
+synthetic_parallel_plate_uncertainty_v5.py
     Example of the complete fixture-level chain:
     C,G,d,D -> eps_r', sigma_eff -> gamma -> dB/m.
+    Latest version (v5); earlier v1-v4 iterations and their intermediate
+    outputs were removed from this repository as superseded, see git log
+    if the history is needed.
 
 How to run
 ----------
@@ -23,7 +26,10 @@ Create a Python environment with:
 Then in this folder:
 
     python synthetic_material_uncertainty.py
-    python synthetic_parallel_plate_uncertainty.py
+    python synthetic_parallel_plate_uncertainty_v5.py
+
+For the experimental analysis (chapter 6, real measurement data), see
+experiment/README_experiment.txt.
 
 Important
 ---------

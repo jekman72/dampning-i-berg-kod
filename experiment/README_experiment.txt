@@ -22,13 +22,6 @@ mounting_table.py
     bergart och frekvens). Verifierad 2026-11-18: ger exakt samma
     siffror som står i rapporten.
 
-final_table_v3.py, final_table_v4.py
-    Tidigare iterationer mot Dm.mat. Namnet "final" är missvisande,
-    de ersattes senare av mounting_table.py. Räknar T9:s luftgaps-
-    sviep-avläsningar som oberoende monteringar (n=26 för gnejs/gabbro
-    i stället för korrekta n=8), vilket INTE stämmer med rapporten.
-    Behålls bara för spårbarhet, använd inte för nya resultat.
-
 repeatability_t8.py, repeatability_fig.py
     Underlag för avsnitt 6.7 (reproducerbarhet) och figur 7.
 
@@ -36,13 +29,12 @@ dual_chain_fig.py
     Underlag för figur 9 (dualchain_erpp, VNA- mot laddnings-
     förstärkarkedjan i det korsvaliderade området).
 
-plot_dampning.py, plot_dampning_v2.py, plot_dampning_v3.py
-    Iterationer för figur 8 (beräknad materialdämpning). v3 är den
-    senaste.
+plot_dampning_v3.py
+    Underlag för figur 8 (beräknad materialdämpning), senaste versionen.
 
-kk_check.py, kk_check2.py
+kk_check2.py
     Kramers-Kronig-konsistenskontroll, stödde diskussionen av
-    kalibreringsfaktorn i avsnitt 6.5/6.8.
+    kalibreringsfaktorn i avsnitt 6.5/6.8, senaste versionen.
 
 fit_debye.py
     Debye-anpassning till gnejsdata, underlag för tabell 2 (synthetic
@@ -52,10 +44,13 @@ rerun_mc.py, rerun_mc2.py
     Monte Carlo-körningar för den syntetiska osäkerhetsanalysen i
     kapitel 5 (tabell 3, 4), med gnejs-anpassade Debye-parametrar.
 
-analyze3.py, check_shapes.py, repro_check.py
-    Mindre utforskande/felsökningsskript (datastruktur, grundläggande
-    konsistenskontroller). Inte direkt underlag för någon enskild
-    tabell/figur.
+Borttaget som onödigt (2026-11-18)
+-----------------------------------
+final_table_v3.py/v4.py (felräknade T9, n=26 i stället för 8, ersatta
+av mounting_table.py), analyze3.py, check_shapes.py, repro_check.py
+(felsökningsskript utan egen tabell/figur), plot_dampning.py/v2.py
+och kk_check.py (tidigare iterationer, ersatta av v3/v2). Fanns i
+git-historiken om de behövs igen.
 
 Körning
 -------
