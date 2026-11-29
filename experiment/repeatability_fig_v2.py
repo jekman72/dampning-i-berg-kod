@@ -16,9 +16,19 @@ mapping = [
     ("kalkstenv", "Kalksten g", "C5"),
 ]
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+FS = 15
+plt.rcParams.update({
+    "font.size": FS,
+    "axes.titlesize": FS,
+    "axes.labelsize": FS,
+    "xtick.labelsize": FS - 1,
+    "ytick.labelsize": FS - 1,
+    "legend.fontsize": FS - 2,
+})
 
-# Left: side1, T6 (solid) vs T7 (dashed)
+fig, axes = plt.subplots(2, 1, figsize=(8, 11))
+
+# Top: side1, T6 (solid) vs T7 (dashed)
 ax = axes[0]
 for field, label, color in mapping:
     for series, ls in [('T6', '-'), ('T7', '--')]:
@@ -31,15 +41,15 @@ for field, label, color in mapping:
         er = np.atleast_1d(item.er)
         if len(f) == 0:
             continue
-        ax.semilogx(f, er.real, ls, color=color, linewidth=1.1,
+        ax.semilogx(f, er.real, ls, color=color, linewidth=1.4,
                     label=f"{label} ({series})" if series == 'T6' else None)
 ax.set_xlabel("Frekvens [Hz]")
 ax.set_ylabel(r"$\varepsilon_r'$")
 ax.set_title("Samma sida, mellan mätomgångar (T6 heldragen, T7 streckad)")
 ax.grid(True, which="both", alpha=0.3)
-ax.legend(fontsize=8)
+ax.legend(fontsize=FS - 2, ncol=2)
 
-# Right: T6, side1 (solid) vs side2 (dashed)
+# Bottom: T6, side1 (solid) vs side2 (dashed)
 ax = axes[1]
 for field, label, color in mapping:
     Dseries = D.T6
@@ -54,15 +64,15 @@ for field, label, color in mapping:
         if len(f) == 0:
             continue
         ls = '-' if side == 0 else '--'
-        ax.semilogx(f, er.real, ls, color=color, linewidth=1.1,
+        ax.semilogx(f, er.real, ls, color=color, linewidth=1.4,
                     label=label if side == 0 else None)
 ax.set_xlabel("Frekvens [Hz]")
 ax.set_ylabel(r"$\varepsilon_r'$")
 ax.set_title("Inom mätomgång T6, sida 1 (heldragen) vs sida 2 (streckad)")
 ax.grid(True, which="both", alpha=0.3)
-ax.legend(fontsize=8)
+ax.legend(fontsize=FS - 2, ncol=2)
 
 plt.tight_layout()
-out = "/private/tmp/claude-502/-Users-jekman-energypilot/84befc90-4ab4-4504-b512-6e2391487863/scratchpad/stenscripts/exp_repeterbarhet_v2.png"
+out = "exp_repeterbarhet_v3.png"
 plt.savefig(out, dpi=150)
 print("saved", out)

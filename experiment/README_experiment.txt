@@ -22,8 +22,12 @@ mounting_table.py
     bergart och frekvens). Verifierad 2026-11-18: ger exakt samma
     siffror som står i rapporten.
 
-repeatability_t8.py, repeatability_fig.py
-    Underlag för avsnitt 6.7 (reproducerbarhet) och figur 7.
+repeatability_t8.py, repeatability_fig_v2.py
+    Underlag för avsnitt 6.7 (reproducerbarhet) och figur 7. v2 lägger
+    delfigurerna ovanför varandra i stället för sida vid sida, och höjer
+    fontstorleken, enligt FOI/FORTV:s återkoppling 2026-11-27 (läsbarhet
+    vid utskrift). repeatability_fig.py (v1, sida vid sida) kvar i
+    git-historiken.
 
 dual_chain_fig.py
     Underlag för figur 9 (dualchain_erpp, VNA- mot laddnings-
