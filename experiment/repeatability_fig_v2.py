@@ -26,10 +26,8 @@ plt.rcParams.update({
     "legend.fontsize": FS - 2,
 })
 
-fig, axes = plt.subplots(2, 1, figsize=(8, 11))
-
-# Top: side1, T6 (solid) vs T7 (dashed)
-ax = axes[0]
+# Figure A: side1, T6 (solid) vs T7 (dashed)
+figA, ax = plt.subplots(figsize=(8, 5.5))
 for field, label, color in mapping:
     for series, ls in [('T6', '-'), ('T7', '--')]:
         Dseries = getattr(D, series)
@@ -48,9 +46,13 @@ ax.set_ylabel(r"$\varepsilon_r'$")
 ax.set_title("Samma sida, mellan mätomgångar (T6 heldragen, T7 streckad)")
 ax.grid(True, which="both", alpha=0.3)
 ax.legend(fontsize=FS - 2, ncol=2)
+plt.tight_layout()
+outA = "exp_repeterbarhet_mellan.png"
+plt.savefig(outA, dpi=150)
+print("saved", outA)
 
-# Bottom: T6, side1 (solid) vs side2 (dashed)
-ax = axes[1]
+# Figure B: T6, side1 (solid) vs side2 (dashed)
+figB, ax = plt.subplots(figsize=(8, 5.5))
 for field, label, color in mapping:
     Dseries = D.T6
     if field not in Dseries._fieldnames:
@@ -71,8 +73,7 @@ ax.set_ylabel(r"$\varepsilon_r'$")
 ax.set_title("Inom mätomgång T6, sida 1 (heldragen) vs sida 2 (streckad)")
 ax.grid(True, which="both", alpha=0.3)
 ax.legend(fontsize=FS - 2, ncol=2)
-
 plt.tight_layout()
-out = "exp_repeterbarhet_v3.png"
-plt.savefig(out, dpi=150)
-print("saved", out)
+outB = "exp_repeterbarhet_sida.png"
+plt.savefig(outB, dpi=150)
+print("saved", outB)
